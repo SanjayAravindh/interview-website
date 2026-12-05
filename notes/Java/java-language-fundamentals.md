@@ -187,6 +187,25 @@ For primitives, `==` compares values. For references, `==` tests whether both re
 
 `&&` and `||` short-circuit: the right operand is evaluated only when needed. `&` and `|` also work on booleans but always evaluate both sides; on integral values they are bitwise operators. This matters when an expression has side effects or the second condition would fail if evaluated.
 
+### Boxing and wrapper caches
+
+Autoboxing converts a primitive to its wrapper (`int` to `Integer`); unboxing converts back and throws `NullPointerException` when the wrapper is `null`. Wrapper objects are references, so `==` checks identity while `equals` checks the wrapped value.
+
+For boxing constant values in the range **−128 through 127**, Java guarantees reuse of identical wrapper references for the integral wrapper types. `Character` values from `\u0000` through `\u007f` are also guaranteed to be reused, and booleans use the canonical `Boolean.TRUE` and `Boolean.FALSE` objects. Implementations may cache additional values, so do not rely on any wider range.
+
+```java
+Integer a = 127;
+Integer b = 127;
+System.out.println(a == b);       // true: guaranteed cached range
+
+Integer x = 1000;
+Integer y = 1000;
+System.out.println(x == y);       // do not rely on this being true
+System.out.println(x.equals(y));  // true: same wrapped value
+```
+
+Compare wrapper values with `equals` (or unbox them when null is impossible), not `==`. The collections note has additional cache examples and explains why identity comparisons can appear to work in tests with small values.
+
 ### Precedence, associativity, and evaluation order
 
 Precedence determines how an expression groups (`a + b * c` groups as `a + (b * c)`). Parenthesize when grouping is not obvious. Associativity resolves operators of the same precedence: subtraction groups left-to-right (`a - b - c` means `(a - b) - c`), while assignment groups right-to-left (`a = b = c`).
